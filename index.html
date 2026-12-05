@@ -2832,7 +2832,7 @@ function openOrderWorkspace(entered = true){
       const link=document.createElement('link');link.rel='stylesheet';link.href='./primary-orders.css?v=20261120-orders-1-matrix-1';
       link.onload=resolve;link.onerror=()=>{link.remove();reject(new Error('Order styles could not load.'));};document.head.appendChild(link);
     });
-    primaryOrderAssets=Promise.all([styles,loadScriptOnce('./primary-orders.js?v=20261205-td-cd-v5')]).catch(error=>{primaryOrderAssets=null;throw error;});
+    primaryOrderAssets=Promise.all([styles,loadScriptOnce('./primary-orders.js?v=20261205-bill-cd-v6')]).catch(error=>{primaryOrderAssets=null;throw error;});
   }
   primaryOrderAssets.then(()=>{if(document.getElementById('tab-punch-sale-order').classList.contains('active'))window.UMPrimaryOrders.open(entered);}).catch(()=>{
     const root=document.getElementById('soRoot');root.innerHTML='<p class="error-box" role="alert">Primary orders could not load. Check that the new order files were uploaded.</p><button class="refresh-btn" type="button">Retry</button>';root.querySelector('button').onclick=()=>openOrderWorkspace();
