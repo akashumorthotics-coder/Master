@@ -507,7 +507,7 @@ textarea.dc-in{width:100%;min-height:84px;resize:vertical;font-family:inherit}
 @media(max-width:760px){#tmScheduleForm .tm-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:460px){#tmScheduleForm .tm-form-grid{grid-template-columns:1fr}}
 .tm-people{position:relative;margin-top:14px;max-width:620px}
-.tm-people-list{max-height:240px;overflow:auto;border:1px solid #dce4ef;border-radius:9px;background:white}
+#tmAMultiState{height:auto;min-height:42px;white-space:normal;overflow-wrap:anywhere} .tm-people-list{max-height:240px;overflow:auto;border:1px solid #dce4ef;border-radius:9px;background:white}
 .tm-people-option{display:block;text-align:left;width:100%;padding:9px 12px;border:0;border-bottom:1px solid #edf2f7;background:white;color:#243b55;cursor:pointer;font:inherit;font-size:13px}
 .tm-people-option:hover,.tm-people-option:focus{background:#f1f6ff}
 .tm-people-option small{display:block;color:#64748b;margin-top:3px}
@@ -1936,7 +1936,7 @@ SOFTWARE.
             <div class="tm-form-grid">
               <div class="tm-field"><label for="tmSCategory">Training Category</label><select id="tmSCategory" class="tm-input" required><option value="">Choose category</option><option value="GENERAL_PRODUCT_TRAINING">General Product Training</option><option value="NEW_JOINING_ORIENTATION">New Joining Orientation</option></select></div>
               <div class="tm-field"><label for="tmSDate">Training Date</label><input id="tmSDate" class="tm-input" type="date" required></div>
-              <div class="tm-field" id="tmSStateField"><label for="tmSState">State / Region</label><select id="tmSState" class="tm-input" required><option value="">Choose state</option></select></div>
+              <div class="tm-field" id="tmSStateField"><label for="tmSStateSearch">States / Regions</label><input id="tmSStateSearch" class="tm-input" type="search" placeholder="Search and select states" autocomplete="off" aria-controls="tmSStateList" aria-expanded="false"><div id="tmSStateList" class="tm-people-list tm-hidden" role="group" aria-label="Available states"></div><div id="tmSStateSelected" class="tm-people-selected"></div><div id="tmSStateStatus" class="tm-tiny" role="status">Select one or more states.</div></div>
               <div class="tm-field"><label for="tmSProduct" id="tmSProductLabel">Product Code / Topic</label><input id="tmSProduct" class="tm-input" list="tmProducts" placeholder="e.g. A-28, F-36" maxlength="80" required></div>
               <div class="tm-field"><label for="tmSStart">Start Time (IST)</label><input id="tmSStart" class="tm-input" type="time" required></div>
               <div class="tm-field"><label for="tmSEnd">End Time (IST)</label><input id="tmSEnd" class="tm-input" type="time" required></div>
@@ -1970,7 +1970,7 @@ SOFTWARE.
       <section id="tmAttendancePage" class="tm-page">
         <div class="tm-card">
           <h3>Record training attendance</h3>
-          <p class="tm-desc">Find the scheduled session by date. State, product and date prefill automatically and can be adjusted before the first attendance is saved.</p>
+          <p class="tm-desc">Find the scheduled session by date. The scheduled states load together. For single-state sessions, the state can be adjusted before the first attendance is saved.</p>
           <div class="tm-form-grid two-fields">
             <div class="tm-field"><label for="tmAFindDate">Find Scheduled Training Date</label><input class="tm-input" id="tmAFindDate" type="date"></div>
             <div class="tm-field"><label for="tmASession">Select Scheduled Session</label><select class="tm-input" id="tmASession"><option value="">Choose training</option></select></div>
@@ -1978,7 +1978,7 @@ SOFTWARE.
           <div class="tm-divider"></div>
           <div class="tm-form-grid three-fields">
             <div class="tm-field"><label for="tmADate">Training Date (Editable)</label><input class="tm-input" id="tmADate" type="date"></div>
-            <div class="tm-field" id="tmAStateField"><label for="tmAState">State / Region (Editable)</label><select class="tm-input" id="tmAState"><option value="">Choose state</option></select></div>
+            <div class="tm-field" id="tmAStateField"><label for="tmAState">State / Region (Editable)</label><select class="tm-input" id="tmAState"><option value="">Choose state</option></select></div><div class="tm-field tm-hidden" id="tmAMultiStateField"><label>Scheduled States / Regions</label><div class="tm-input" id="tmAMultiState" role="status"></div></div>
             <div class="tm-field"><label for="tmAProduct" id="tmAProductLabel">Product / Code (Editable)</label><input class="tm-input" id="tmAProduct" list="tmProducts" placeholder="Product code"></div>
           </div>
           <div class="tm-tiny" id="tmATime">Choose a session to load its participants and scheduled timings.</div>
@@ -1989,7 +1989,7 @@ SOFTWARE.
             <div><h3>Employee attendance</h3><div class="tm-roster-counts"><span class="tm-stat-chip" id="tmATotal">Total: 0</span><span class="tm-stat-chip green" id="tmAPresent">Present: 0</span><span class="tm-stat-chip red" id="tmAAbsent">Absent: 0</span><span class="tm-stat-chip" id="tmAUnmarked">Not Marked: 0</span></div></div>
             <div class="tm-action-row" style="margin-top:0"><button class="tm-btn" type="button" id="tmMarkAllPresent">Mark All Present</button><button class="tm-btn" type="button" id="tmMarkAllAbsent">Mark All Absent</button></div>
           </div>
-          <input class="tm-input" id="tmASearch" placeholder="Search employee name or designation..." style="max-width:345px;margin-bottom:12px" autocomplete="off">
+          <input class="tm-input" id="tmASearch" placeholder="Search employee, designation or state..." style="max-width:345px;margin-bottom:12px" autocomplete="off">
           <div class="tm-table-area"><table><thead><tr><th>#</th><th>Employee Name</th><th>Designation</th><th>Attendance</th></tr></thead><tbody id="tmAttendanceTbody"><tr><td colspan="4" class="tm-empty">Choose a scheduled session above</td></tr></tbody></table></div>
           <div class="tm-action-row"><button class="tm-btn green" type="button" id="tmASave" disabled>✓ Submit Attendance</button><span class="tm-tiny">Every employee must be marked Present or Absent.</span></div>
         </div>
@@ -5714,8 +5714,11 @@ const tmOrientation=s=>tmCategory(s)===TM_ORIENTATION;
 const tmCategoryLabel=s=>tmOrientation(s)?'New Joining Orientation':'General Product Training';
 const tmEmployees=s=>Array.isArray(s?.employees)?s.employees:[];
 const tmTopic=s=>s.product||(tmOrientation(s)?'New Joining Orientation':'');
-const tmAudience=s=>tmOrientation(s)?tmEmployees(s).length+' selected employee(s)':s.state;
-const tmMatchesState=(s,state)=>!state||(tmOrientation(s)?tmEmployees(s).some(u=>tmNorm(u.state)===state):tmNorm(s.state)===state);
+const tmStates=s=>Array.isArray(s?.states)?s.states:(s?.state?[s.state]:[]);
+const tmMultiState=s=>!tmOrientation(s)&&tmStates(s).length>1;
+const tmStateLabel=s=>tmStates(s).join(', ');
+const tmAudience=s=>tmOrientation(s)?tmEmployees(s).length+' selected employee(s)':tmStateLabel(s);
+const tmMatchesState=(s,state)=>!state||(tmOrientation(s)?tmEmployees(s).some(u=>tmNorm(u.state)===state):tmStates(s).some(st=>tmNorm(st)===state));
 const tmPct = (a,b) => b ? Math.round(a*1000/b)/10 : 0;
 const tmStatus = s => '<span class="tm-badge '+(s==='Completed'?'completed':s==='Cancelled'?'cancelled':'')+'">'+tmEsc(s)+'</span>';
 const tmEmptyRow = (n,msg) => '<tr><td colspan="'+n+'" class="tm-empty">'+tmEsc(msg)+'</td></tr>';
@@ -5726,6 +5729,7 @@ let data={users:[],userCounts:{},states:[],products:[],schedules:[],attendance:[
 let bootstrapLoaded=false,bootstrapForce=false,summaryLoaded=false,summaryPending=null,summaryVersion=0,summaryFailed=false;
 let rosterRequest=0,activeSub='today',calendarMonth='';
 let orientationUsers=null,orientationPending=null,orientationGeneration=0,orientationExcluded=0,selectedPeople=new Map(),orientationLocked=false;
+let selectedStates=new Map();
 const renderedOptions=new Set();
 let todayRendered='',calendarRendered='',scheduleFilterKey='',sortedSchedules=null;
 let activeSummary=[],filteredAttendance=[],selectedEmployeeRows=[];
@@ -5824,6 +5828,7 @@ async function tmLoad(reuseSnapshot, openedAt){
   }finally{tm$('tmLoading').classList.add('tm-hidden');setButtonBusy(refresh,false);}
 }
 function tmCurrentUserCount(state){return data.userCounts[tmNorm(state)]||0;}
+function tmSessionUserCount(s){return tmOrientation(s)?tmEmployees(s).length:tmStates(s).reduce((n,st)=>n+tmCurrentUserCount(st),0);}
 function tmInvalidateScheduleViews(){
   todayRendered=calendarRendered=scheduleFilterKey='';
   sortedSchedules=null;
@@ -5911,13 +5916,14 @@ function tmCalendar(today=tmDateToday()){
 function tmOptions(tab=activeSub){
   if(tab==='today')return;
   if(!renderedOptions.has(tab)){
-    const selects=tab==='schedule'?['tmSState','tmSFState']:tab==='attendance'?['tmAState']:['tmQState'];
+    const selects=tab==='schedule'?['tmSFState']:tab==='attendance'?['tmAState']:['tmQState'];
     const options=data.states.map(s=>'<option value="'+tmEsc(s)+'">'+tmEsc(s)+'</option>').join('');
     selects.forEach(id=>{
-      const el=tm$(id),old=el.value,blank=id==='tmSState'||id==='tmAState'?'Choose state':'All states';
+      const el=tm$(id),old=el.value,blank=id==='tmAState'?'Choose state':'All states';
       el.innerHTML='<option value="">'+blank+'</option>'+options;
       if(data.states.includes(old))el.value=old;
     });
+    if(tab==='schedule')tmRenderStates();
     if(tab==='summary'){
       const q=tm$('tmQProduct'),old=q.value;
       const products=Array.from(new Set(data.schedules.map(s=>s.product).filter(Boolean).concat(data.products))).sort();
@@ -5960,8 +5966,8 @@ function tmInvalidateOrientationCatalog(){
 function tmCategoryChanged(){
   const category=tm$('tmSCategory').value,isOrientation=category===TM_ORIENTATION;
   tm$('tmSStateField').classList.toggle('tm-hidden',isOrientation);
-  tm$('tmSState').required=!isOrientation;
-  tm$('tmSState').disabled=isOrientation;
+  tm$('tmSStateSearch').disabled=isOrientation||orientationLocked;
+  tmRenderStates();
   tm$('tmSProduct').required=!isOrientation;
   tm$('tmSProductLabel').textContent=isOrientation?'Training Topic (Optional)':'Product Code / Topic';
   tm$('tmSProduct').placeholder=isOrientation?'e.g. Company induction':'e.g. A-28, F-36';
@@ -5998,8 +6004,19 @@ function tmRenderPeople(open=false){
   if(orientationLocked)tm$('tmSPeopleStatus').textContent=selectedPeople.size+' selected · roster locked after attendance';
   else if(orientationUsers)tm$('tmSPeopleStatus').textContent=selectedPeople.size+' selected'+(orientationExcluded?' · '+orientationExcluded+' employee(s) excluded: missing or duplicate contact key':'')+(found.length>100?' · refine search to see more':'');
 }
+function tmRenderStates(open=false){
+  const search=tm$('tmSStateSearch'),locked=orientationLocked||tm$('tmSCategory').value===TM_ORIENTATION,q=tmNorm(search.value);
+  search.disabled=locked;
+  tm$('tmSStateSelected').innerHTML=Array.from(selectedStates.values()).map(st=>'<button type="button" data-tm-remove-state="'+tmEsc(st)+'" '+(locked?'disabled':'')+' aria-label="'+tmEsc('Remove '+st)+'">'+tmEsc(st)+(locked?'':' ×')+'</button>').join('');
+  const available=data.states.filter(st=>!selectedStates.has(tmNorm(st))&&(!q||tmNorm(st).includes(q)));
+  const show=open&&!locked;
+  tm$('tmSStateList').classList.toggle('tm-hidden',!show);
+  search.setAttribute('aria-expanded',String(show));
+  tm$('tmSStateList').innerHTML=available.length?available.map(st=>'<button type="button" class="tm-people-option" data-tm-add-state="'+tmEsc(st)+'">'+tmEsc(st)+'</button>').join(''):'<div class="tm-empty">No more matching states.</div>';
+  tm$('tmSStateStatus').textContent=orientationLocked?selectedStates.size+' selected · locked after attendance':selectedStates.size?selectedStates.size+' state(s) selected · '+Array.from(selectedStates.values()).reduce((n,st)=>n+tmCurrentUserCount(st),0)+' employees in current roster':'Select one or more states.';
+}
 function tmClearSchedule(){
-  editId='';newId='';selectedPeople.clear();orientationLocked=false;tm$('tmScheduleForm').reset();tm$('tmSCategory').disabled=false;tm$('tmSPeopleSearch').value='';tmCategoryChanged();tm$('tmSDate').value=tmDateToday();tm$('tmSStart').value='11:00';tm$('tmSEnd').value='12:00';
+  editId='';newId='';selectedPeople.clear();selectedStates.clear();orientationLocked=false;tm$('tmScheduleForm').reset();tm$('tmSStateSearch').value='';tm$('tmSCategory').disabled=false;tm$('tmSPeopleSearch').value='';tmCategoryChanged();tm$('tmSDate').value=tmDateToday();tm$('tmSStart').value='11:00';tm$('tmSEnd').value='12:00';
   tm$('tmSSave').textContent='+ Save Training Schedule';tm$('tmSEditLabel').textContent='';tmMsg('tmSMessage','');
 }
 function tmScheduleTable(){
@@ -6014,7 +6031,7 @@ function tmScheduleTable(){
 }
 function tmEditSchedule(id){
   const s=data.schedules.find(x=>x.id===id);if(!s)return;
-  editId=s.id;newId='';orientationLocked=s.status==='Completed';selectedPeople=new Map(tmEmployees(s).map(u=>[u.key,u]));tm$('tmSCategory').value=tmCategory(s);tm$('tmSCategory').disabled=orientationLocked;tm$('tmSPeopleSearch').value='';tmCategoryChanged();tm$('tmSDate').value=s.date;tm$('tmSState').value=s.state;tm$('tmSProduct').value=s.product;
+  editId=s.id;newId='';orientationLocked=s.status==='Completed';selectedPeople=new Map(tmEmployees(s).map(u=>[u.key,u]));tm$('tmSCategory').value=tmCategory(s);tm$('tmSCategory').disabled=orientationLocked;tm$('tmSPeopleSearch').value='';tmCategoryChanged();tm$('tmSDate').value=s.date;selectedStates=new Map(tmStates(s).map(st=>[tmNorm(st),st]));tm$('tmSStateSearch').value='';tmRenderStates();tm$('tmSProduct').value=s.product;
   tm$('tmSStart').value=s.start;tm$('tmSEnd').value=s.end;
   tm$('tmSSave').textContent='✓ Update Training Schedule';tm$('tmSEditLabel').textContent='Editing '+s.id;
   tmMsg('tmSMessage',s.status==='Completed'?'This session already has attendance. Category and participants are locked; time and topic can be edited.':'Editing existing training. Save to update the same record.');
@@ -6022,8 +6039,8 @@ function tmEditSchedule(id){
 }
 async function tmSaveSchedule(e){
   e.preventDefault();if(busy)return;
-  const r={id:editId||newId||tmNewId(),category:tm$('tmSCategory').value,isEdit:!!editId,employeeKeys:Array.from(selectedPeople.keys()),date:tm$('tmSDate').value,state:tm$('tmSState').value,product:tm$('tmSProduct').value.trim(),start:tm$('tmSStart').value,end:tm$('tmSEnd').value,status:'Scheduled'};
-  if(!r.category||!r.date||(r.category===TM_ORIENTATION?!r.employeeKeys.length:(!r.state||!r.product))||!r.start||!r.end||r.end<=r.start){tmMsg('tmSMessage','Choose a category, complete required fields and participants, and ensure the end time is later than the start time.','error');return;}
+  const r={id:editId||newId||tmNewId(),category:tm$('tmSCategory').value,isEdit:!!editId,employeeKeys:Array.from(selectedPeople.keys()),date:tm$('tmSDate').value,states:tm$('tmSCategory').value===TM_ORIENTATION?[]:Array.from(selectedStates.values()),product:tm$('tmSProduct').value.trim(),start:tm$('tmSStart').value,end:tm$('tmSEnd').value,status:'Scheduled'};
+  if(!r.category||!r.date||(r.category===TM_ORIENTATION?!r.employeeKeys.length:(!r.states.length||!r.product))||!r.start||!r.end||r.end<=r.start){tmMsg('tmSMessage','Choose a category, complete required fields and participants, and ensure the end time is later than the start time.','error');return;}
   if(!editId)newId=r.id;
   tmBusy(true,tm$('tmSSave'));tmMsg('tmSMessage','Saving your changes…');
   try{
@@ -6038,7 +6055,7 @@ async function tmCancelSchedule(id){
   if(busy||!confirm('Cancel this scheduled training? Existing attendance cannot be cancelled.'))return;
   const s=data.schedules.find(x=>x.id===id);if(!s)return;
   tmBusy(true);tmMsg('tmSMessage','Cancelling selected training…');
-  try{const out=await tmApi('tmSaveSchedule',{record:{id:s.id,isEdit:true,category:tmCategory(s),employeeKeys:tmEmployees(s).map(u=>u.key),date:s.date,state:s.state,product:s.product,start:s.start,end:s.end,status:'Cancelled'}});
+  try{const out=await tmApi('tmSaveSchedule',{record:{id:s.id,isEdit:true,category:tmCategory(s),employeeKeys:tmEmployees(s).map(u=>u.key),date:s.date,states:tmStates(s),product:s.product,start:s.start,end:s.end,status:'Cancelled'}});
     tmPatchSchedule(out.schedule,out.product);tmMsg('tmSMessage','Training cancelled.','success');showToast('Training cancelled.','success');
   }catch(e){tmMsg('tmSMessage',e.message,'error');showToast('Could not cancel the training.','error');}finally{tmBusy(false);}
 }
@@ -6061,12 +6078,14 @@ function tmSessions(preferredId){
   else if(date&&list.length===1)select.value=list[0].id;
   if(select.value){
     if(select.value!==currentSession||roster.length===0||preferredId)tmOpenSession(select.value);
-  }else{currentSession='';roster=[];marks={};tm$('tmADate').value='';tm$('tmAState').value='';tm$('tmAProduct').value='';tm$('tmATime').textContent='Choose a scheduled session to load employee attendance.';tmRenderRoster();}
+  }else{currentSession='';roster=[];marks={};tm$('tmADate').value='';tm$('tmAState').value='';tm$('tmAMultiStateField').classList.add('tm-hidden');tm$('tmAMultiState').textContent='';tm$('tmAProduct').value='';tm$('tmATime').textContent='Choose a scheduled session to load employee attendance.';tmRenderRoster();}
 }
 async function tmOpenSession(id){
   const s=data.schedules.find(x=>x.id===id);if(!s)return;
-  currentSession=id;tm$('tmASession').value=id;tm$('tmADate').value=s.date;tm$('tmAState').value=s.state;tm$('tmAProduct').value=s.product;
-  tm$('tmAStateField').classList.toggle('tm-hidden',tmOrientation(s));tm$('tmAState').disabled=tmOrientation(s);
+  currentSession=id;tm$('tmASession').value=id;tm$('tmADate').value=s.date;tm$('tmAState').value=tmMultiState(s)||tmOrientation(s)?'':tmStateLabel(s);tm$('tmAProduct').value=s.product;
+  const multi=tmMultiState(s);
+  tm$('tmAStateField').classList.toggle('tm-hidden',tmOrientation(s)||multi);tm$('tmAState').disabled=tmOrientation(s)||multi||s.status==='Completed';
+  tm$('tmAMultiStateField').classList.toggle('tm-hidden',!multi);tm$('tmAMultiState').textContent=multi?tmStateLabel(s):'';
   tm$('tmAProductLabel').textContent=tmOrientation(s)?'Training Topic (Optional)':'Product / Code (Editable)';
   tm$('tmATime').textContent=tmCategoryLabel(s)+' · Scheduled time: '+s.start+' – '+s.end+' IST · Training ID: '+s.id+(s.status==='Completed'?' · Previous attendance loaded':'');
   tmMsg('tmAMessage','');await tmBuildRoster();
@@ -6075,9 +6094,9 @@ async function tmBuildRoster(){
   const s=data.schedules.find(x=>x.id===currentSession),state=tm$('tmAState').value;
   if(!s){roster=[];marks={};tmRenderRoster();return;}
   const request=++rosterRequest;
-  roster=[];marks={};tmRenderRoster();tmMsg('tmAMessage','Loading '+(tmOrientation(s)?'selected':state)+' employees…');tm$('tmASave').disabled=true;
+  roster=[];marks={};tmRenderRoster();tmMsg('tmAMessage',tmMultiState(s)?'Loading employees from '+tmStates(s).length+' states…':'Loading '+(tmOrientation(s)?'selected':state)+' employees…');tm$('tmASave').disabled=true;
   try{
-    const res=await tmApi('tmSessionData',{trainingId:s.id,state});
+    const res=await tmApi('tmSessionData',{trainingId:s.id,...(tmMultiState(s)?{states:tmStates(s)}:{state})});
     if(request!==rosterRequest||currentSession!==s.id||tm$('tmAState').value!==state)return;
     data.users=res.users||[];
     const previous=new Map((res.attendance||[]).map(a=>[a.key,a.status]));
@@ -6086,8 +6105,8 @@ async function tmBuildRoster(){
   }catch(e){if(request!==rosterRequest)return;roster=[];marks={};tmRenderRoster();tmMsg('tmAMessage',e.message,'error');}
 }
 function tmRenderRoster(){
-  const q=tmNorm(tm$('tmASearch').value),shown=roster.filter(u=>!q||tmNorm(u.name+' '+u.designation+' '+(u.employeeId||'')).includes(q));
-  tm$('tmAttendanceTbody').innerHTML=shown.length?shown.map((u,i)=>'<tr><td>'+(i+1)+'</td><td><strong>'+tmEsc(u.name)+'</strong>'+(u.employeeId?' · '+tmEsc(u.employeeId):'')+'</td><td>'+tmEsc(u.designation||'—')+'</td><td><div class="tm-mark-actions"><button type="button" data-tm-mark="Present" data-tm-key="'+tmEsc(u.key)+'" class="tm-mark present '+(marks[u.key]==='Present'?'active':'')+'">✓ Present</button><button type="button" data-tm-mark="Absent" data-tm-key="'+tmEsc(u.key)+'" class="tm-mark absent '+(marks[u.key]==='Absent'?'active':'')+'">✕ Absent</button></div></td></tr>').join(''):tmEmptyRow(4,!currentSession?'Select a scheduled session first':!roster.length?'No employees found for the selected session':'No employees match your search');
+  const session=data.schedules.find(s=>s.id===currentSession),showState=!!session&&(tmMultiState(session)||tmOrientation(session)),q=tmNorm(tm$('tmASearch').value),shown=roster.filter(u=>!q||tmNorm(u.name+' '+u.designation+' '+(u.employeeId||'')+' '+u.state).includes(q));
+  tm$('tmAttendanceTbody').innerHTML=shown.length?shown.map((u,i)=>'<tr><td>'+(i+1)+'</td><td><strong>'+tmEsc(u.name)+'</strong>'+(u.employeeId?' · '+tmEsc(u.employeeId):'')+(showState&&u.state?'<div class="tm-tiny">'+tmEsc(u.state)+'</div>':'')+'</td><td>'+tmEsc(u.designation||'—')+'</td><td><div class="tm-mark-actions"><button type="button" data-tm-mark="Present" data-tm-key="'+tmEsc(u.key)+'" class="tm-mark present '+(marks[u.key]==='Present'?'active':'')+'">✓ Present</button><button type="button" data-tm-mark="Absent" data-tm-key="'+tmEsc(u.key)+'" class="tm-mark absent '+(marks[u.key]==='Absent'?'active':'')+'">✕ Absent</button></div></td></tr>').join(''):tmEmptyRow(4,!currentSession?'Select a scheduled session first':!roster.length?'No employees found for the selected session':'No employees match your search');
   const present=roster.filter(u=>marks[u.key]==='Present').length,absent=roster.filter(u=>marks[u.key]==='Absent').length;
   tm$('tmATotal').textContent='Total: '+roster.length;tm$('tmAPresent').textContent='Present: '+present;tm$('tmAAbsent').textContent='Absent: '+absent;
   tm$('tmAUnmarked').textContent='Not Marked: '+(roster.length-present-absent);
@@ -6098,9 +6117,9 @@ async function tmSaveAttendance(){
   if(busy)return;const s=data.schedules.find(x=>x.id===currentSession);if(!s){tmMsg('tmAMessage','Select a scheduled training first.','error');return;}
   const missing=roster.filter(u=>marks[u.key]!=='Present'&&marks[u.key]!=='Absent');
   if(missing.length){tmMsg('tmAMessage',missing.length+' employee(s) are not marked. Please mark each as Present or Absent.','error');return;}
-  const payload={trainingId:s.id,date:tm$('tmADate').value,state:tm$('tmAState').value,product:tm$('tmAProduct').value,marks:roster.map(u=>({key:u.key,status:marks[u.key]}))};
+  const payload={trainingId:s.id,date:tm$('tmADate').value,...(tmMultiState(s)?{states:tmStates(s)}:{state:tm$('tmAState').value}),product:tm$('tmAProduct').value,marks:roster.map(u=>({key:u.key,status:marks[u.key]}))};
   tmBusy(true,tm$('tmASave'));tmMsg('tmAMessage','Saving '+roster.length+' employee attendance records…');
-  try{const res=await tmApi('tmSaveAttendance',payload);tmPatchSchedule(res.schedule,res.schedule.product);if(summaryLoaded){data.attendance=data.attendance.filter(a=>a.trainingId!==s.id).concat(res.attendance||[]);}else{data.attendance=[];}summaryLoaded=false;tmMsg('tmAMessage','Attendance saved. '+res.present+' Present · '+res.absent+' Absent.','success');showToast('Attendance saved.','success');}
+  try{const res=await tmApi('tmSaveAttendance',payload);tmPatchSchedule(res.schedule,res.schedule.product);tm$('tmAState').disabled=true;if(summaryLoaded){data.attendance=data.attendance.filter(a=>a.trainingId!==s.id).concat(res.attendance||[]);}else{data.attendance=[];}summaryLoaded=false;tmMsg('tmAMessage','Attendance saved. '+res.present+' Present · '+res.absent+' Absent.','success');showToast('Attendance saved.','success');}
   catch(e){tmMsg('tmAMessage',e.message,'error');showToast('Could not save attendance.','error');}finally{tmBusy(false,tm$('tmASave'));tmRenderRoster();}
 }
 function tmFiltered(){
@@ -6123,7 +6142,7 @@ function tmSummary(){
   tm$('tmKpis').innerHTML=cards.map(([label,v,sub])=>'<div class="tm-kpi"><small>'+tmEsc(label)+'</small><strong>'+tmEsc(v)+'</strong><span>'+tmEsc(sub)+'</span></div>').join('');
   const counts=(arr,fn)=>{const m={};arr.forEach(x=>{const k=fn(x);if(k)m[k]=(m[k]||0)+1;});return Object.entries(m).sort((a,b)=>b[1]-a[1]);};
   tmBars('tmChartMonths',counts(sessions,s=>s.date.slice(0,7)).sort((a,b)=>a[0].localeCompare(b[0])),12);
-  tmBars('tmChartStates',counts(generalSessions,s=>s.state),10);
+  tmBars('tmChartStates',counts(generalSessions.flatMap(tmStates),st=>st),10);
   tmBars('tmChartProducts',counts(generalSessions,s=>s.product),10);
   tmBars('tmChartAttendance',[['Present',present.length],['Absent',absent.length]],2);
   const rateMap={};generalAtt.forEach(a=>{const s=tmNorm(a.state);if(!rateMap[s])rateMap[s]={name:a.state,p:0,a:0};rateMap[s][a.status==='Present'?'p':'a']++;});
@@ -6131,7 +6150,7 @@ function tmSummary(){
   const employeeVolumes={};present.forEach(a=>{if(!employeeVolumes[a.key])employeeVolumes[a.key]={label:a.name+(a.designation?' · '+a.designation:''),count:0};employeeVolumes[a.key].count++;});
   tmBars('tmChartEmployeeVolume',Object.values(employeeVolumes).sort((a,b)=>b.count-a.count).map(x=>[x.label,x.count]),10);
   const byId={};att.forEach(a=>{if(!byId[a.trainingId])byId[a.trainingId]=[];byId[a.trainingId].push(a);});
-  tm$('tmQSessions').innerHTML=sessions.length?sessions.map(s=>{const a=byId[s.id]||[],p=a.filter(x=>x.status==='Present').length,abs=a.filter(x=>x.status==='Absent').length,total=tmOrientation(s)?tmEmployees(s).length:(a.length||tmCurrentUserCount(s.state));
+  tm$('tmQSessions').innerHTML=sessions.length?sessions.map(s=>{const a=byId[s.id]||[],p=a.filter(x=>x.status==='Present').length,abs=a.filter(x=>x.status==='Absent').length,total=tmOrientation(s)?tmEmployees(s).length:(a.length||tmSessionUserCount(s));
     return '<tr><td><button type="button" class="tm-tlink" data-tm-detail="'+tmEsc(s.id)+'">'+tmFmtDate(s.date)+'</button></td><td>'+tmEsc(tmCategoryLabel(s))+'</td><td>'+tmEsc(s.state||'—')+'</td><td>'+tmEsc(s.product||'—')+'</td><td>'+tmEsc(s.start)+'–'+tmEsc(s.end)+'</td><td>'+total+'</td><td>'+p+'</td><td>'+abs+'</td><td>'+((p+abs)?tmPct(p,p+abs)+'%':'—')+'</td><td>'+tmStatus(s.status)+'</td></tr>';}).join(''):tmEmptyRow(10,'No sessions match selected filters.');
   tmEmployeeTable();tmStateTable();
   tm$('tmSessionDetail').classList.add('tm-hidden');tm$('tmEmployeeDetail').classList.add('tm-hidden');
@@ -6151,8 +6170,8 @@ function tmEmployeeTable(){
   tm$('tmQEmployees').innerHTML=rows.length?rows.map(r=>'<tr><td><button type="button" class="tm-tlink" data-tm-emp="'+tmEsc(r.key)+'">'+tmEsc(r.name+(r.employeeId?' · '+r.employeeId:''))+'</button></td><td>'+tmEsc(r.state)+'</td><td>'+tmEsc(r.designation)+'</td><td>'+r.p+'</td><td>'+r.a+'</td><td>'+tmPct(r.p,r.p+r.a)+'%</td></tr>').join(''):tmEmptyRow(6,'No employee attendance found.');
 }
 function tmStateTable(){
-  const general=activeSummary.filter(s=>!tmOrientation(s)),ids=new Set(general.map(s=>s.id)),states=Array.from(new Set(general.map(s=>s.state))).sort(),records=filteredAttendance.filter(a=>ids.has(a.trainingId));
-  tm$('tmQStates').innerHTML=states.length?states.map(st=>{const s=general.filter(x=>tmNorm(x.state)===tmNorm(st)),a=records.filter(x=>tmNorm(x.state)===tmNorm(st)),p=a.filter(x=>x.status==='Present').length,ab=a.filter(x=>x.status==='Absent').length,n=tmCurrentUserCount(st),prod=new Set(s.filter(x=>x.status==='Completed').map(x=>x.product)).size;
+  const general=activeSummary.filter(s=>!tmOrientation(s)),ids=new Set(general.map(s=>s.id)),states=Array.from(new Set(general.flatMap(tmStates))).sort(),records=filteredAttendance.filter(a=>ids.has(a.trainingId));
+  tm$('tmQStates').innerHTML=states.length?states.map(st=>{const s=general.filter(x=>tmMatchesState(x,tmNorm(st))),a=records.filter(x=>tmNorm(x.state)===tmNorm(st)),p=a.filter(x=>x.status==='Present').length,ab=a.filter(x=>x.status==='Absent').length,n=tmCurrentUserCount(st),prod=new Set(s.filter(x=>x.status==='Completed').map(x=>x.product)).size;
     return '<tr><td>'+tmEsc(st)+'</td><td>'+s.filter(x=>x.status==='Completed').length+'</td><td>'+n+'</td><td>'+p+'</td><td>'+ab+'</td><td>'+tmPct(p,p+ab)+'%</td><td>'+prod+'</td></tr>';}).join(''):tmEmptyRow(7,'No state summary found.');
 }
 function tmDetailSession(id){
@@ -6170,7 +6189,7 @@ function tmDetailEmployee(key){
 function tmCsvValue(v){let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
 function tmExportCsv(){
   const rows=[['Date','Training Category','State','Product / Topic','Selected Employees','Start Time','End Time','Status','Total Users','Present','Absent','Attendance %']];
-  activeSummary.forEach(s=>{const a=filteredAttendance.filter(x=>x.trainingId===s.id),p=a.filter(x=>x.status==='Present').length,abs=a.filter(x=>x.status==='Absent').length;rows.push([s.date,tmCategoryLabel(s),s.state,s.product,tmEmployees(s).map(u=>u.name+(u.employeeId?' ('+u.employeeId+')':'')).join('; '),s.start,s.end,s.status,tmOrientation(s)?tmEmployees(s).length:(a.length||tmCurrentUserCount(s.state)),p,abs,(p+abs)?tmPct(p,p+abs):'']);});
+  activeSummary.forEach(s=>{const a=filteredAttendance.filter(x=>x.trainingId===s.id),p=a.filter(x=>x.status==='Present').length,abs=a.filter(x=>x.status==='Absent').length;rows.push([s.date,tmCategoryLabel(s),s.state,s.product,tmEmployees(s).map(u=>u.name+(u.employeeId?' ('+u.employeeId+')':'')).join('; '),s.start,s.end,s.status,tmOrientation(s)?tmEmployees(s).length:(a.length||tmSessionUserCount(s)),p,abs,(p+abs)?tmPct(p,p+abs):'']);});
   const blob=new Blob(['\uFEFF'+rows.map(r=>r.map(tmCsvValue).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='UM_Training_Summary_'+tmDateToday()+'.csv';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
 }
 function tmBind(){
@@ -6178,17 +6197,21 @@ function tmBind(){
   const today=tmDateToday();
   calendarMonth=today.slice(0,7);
   tm$('tmSDate').value=tm$('tmAFindDate').value=today;tm$('tmSStart').value='11:00';tm$('tmSEnd').value='12:00';
-  tm$('tmLogout').addEventListener('click',()=>{UMAuth.logout();token='';bootstrapLoaded=false;bootstrapSnapshot=null;tmInvalidateSummary();tmInvalidateOrientationCatalog();selectedPeople.clear();roster=[];rosterRequest++;tmForgetLogin();data={users:[],userCounts:{},states:[],products:[],attendance:[],schedules:[]};tmLoginUI(true);tmTop('');});
+  tm$('tmLogout').addEventListener('click',()=>{UMAuth.logout();token='';bootstrapLoaded=false;bootstrapSnapshot=null;tmInvalidateSummary();tmInvalidateOrientationCatalog();selectedPeople.clear();selectedStates.clear();roster=[];rosterRequest++;tmForgetLogin();data={users:[],userCounts:{},states:[],products:[],attendance:[],schedules:[]};tmLoginUI(true);tmTop('');});
   tm$('tmRefresh').addEventListener('click',tmLoad);
   document.querySelectorAll('[data-tm-tab]').forEach(b=>b.addEventListener('click',()=>tmSub(b.dataset.tmTab)));
   tm$('tmScheduleForm').addEventListener('submit',tmSaveSchedule);tm$('tmSClear').addEventListener('click',tmClearSchedule);
   tm$('tmSCategory').addEventListener('change',tmCategoryChanged);
+  tm$('tmSStateSearch').addEventListener('focus',()=>tmRenderStates(true));
+  tm$('tmSStateSearch').addEventListener('input',()=>tmRenderStates(true));
+  tm$('tmSStateSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();tmRenderStates(true);}else if(e.key==='Escape'){tmRenderStates();}});
+  tm$('tmSStateField').addEventListener('focusout',e=>{if(!tm$('tmSStateField').contains(e.relatedTarget)){tm$('tmSStateList').classList.add('tm-hidden');tm$('tmSStateSearch').setAttribute('aria-expanded','false');}});
   tm$('tmSPeopleSearch').addEventListener('focus',()=>tmRenderPeople(true));
   tm$('tmSPeopleSearch').addEventListener('input',()=>tmRenderPeople(true));
   tm$('tmSPeopleField').addEventListener('focusout',e=>{if(!tm$('tmSPeopleField').contains(e.relatedTarget)){tm$('tmSPeopleList').classList.add('tm-hidden');tm$('tmSPeopleSearch').setAttribute('aria-expanded','false');}});
   ['tmSFDate','tmSFState','tmSFStatus','tmSFSearch','tmSFCategory'].forEach(id=>tm$(id).addEventListener(id==='tmSFSearch'?'input':'change',tmScheduleTable));
   tm$('tmAFindDate').addEventListener('change',()=>tmSessions(''));
-  tm$('tmASession').addEventListener('change',e=>{if(e.target.value)tmOpenSession(e.target.value);else{currentSession='';roster=[];marks={};tmRenderRoster();}});
+  tm$('tmASession').addEventListener('change',e=>{if(e.target.value)tmOpenSession(e.target.value);else{currentSession='';rosterRequest++;roster=[];marks={};tm$('tmAMultiStateField').classList.add('tm-hidden');tm$('tmAMultiState').textContent='';tmRenderRoster();}});
   tm$('tmAState').addEventListener('change',tmBuildRoster);tm$('tmASearch').addEventListener('input',tmRenderRoster);
   tm$('tmMarkAllPresent').addEventListener('click',()=>tmMarkAll('Present'));tm$('tmMarkAllAbsent').addEventListener('click',()=>tmMarkAll('Absent'));
   tm$('tmASave').addEventListener('click',tmSaveAttendance);
@@ -6198,6 +6221,8 @@ function tmBind(){
   tm$('tmCsv').addEventListener('click',tmExportCsv);tm$('tmPdf').addEventListener('click',()=>window.print());
   tm$('tab-trainingmodule').addEventListener('click',e=>{
     const t=e.target.closest('button');if(!t)return;
+    if(t.dataset.tmAddState&&!orientationLocked&&tm$('tmSCategory').value!==TM_ORIENTATION){const st=data.states.find(x=>tmNorm(x)===tmNorm(t.dataset.tmAddState));if(st)selectedStates.set(tmNorm(st),st);tm$('tmSStateSearch').value='';tm$('tmSStateSearch').focus();tmRenderStates(true);}
+    if(t.dataset.tmRemoveState&&!orientationLocked){selectedStates.delete(tmNorm(t.dataset.tmRemoveState));tm$('tmSStateSearch').focus();tmRenderStates(true);}
     if(t.dataset.tmAddPerson&&!orientationLocked){const u=(orientationUsers||[]).find(x=>x.key===t.dataset.tmAddPerson);if(u)selectedPeople.set(u.key,u);tm$('tmSPeopleSearch').focus();tmRenderPeople(true);}
     if(t.dataset.tmRemovePerson&&!orientationLocked){selectedPeople.delete(t.dataset.tmRemovePerson);tmRenderPeople();}
     if(t.dataset.tmEdit)tmEditSchedule(t.dataset.tmEdit);
