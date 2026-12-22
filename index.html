@@ -1943,7 +1943,7 @@ SOFTWARE.
           <p class="page-description">Manage users, permissions, and the security log.</p>
         </div>
       </div>
-      <div class="controls"><button type="button" class="refresh-btn" id="admRefresh"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-refresh"></use></svg><span class="button-label">Refresh</span></button></div>
+      <div class="controls"><button type="button" class="refresh-btn" id="admDistributorRequests">Distributor approvals</button><button type="button" class="refresh-btn" id="admRefresh"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-refresh"></use></svg><span class="button-label">Refresh</span></button></div>
     </div>
     <div class="adm-box" id="admNew" style="display:none;" role="status"></div>
     <div class="adm-box">
@@ -2301,6 +2301,7 @@ const UMAuth = (function(){
     'tab', 'reportMeta', 'reportPage', 'productMeta', 'productPage',
     'leadList', 'leadQueue', 'leadAnalytics', 'leadGet', 'leadAssignees', 'leadCallReport', 'leadExport', 'leadCallExport',
     'orderBootstrap', 'orderQuote', 'orderList', 'orderGet', 'orderExport',
+    'orderApprovedDistributors', 'distributorRequestList', 'distributorRequestStates',
     'adminListUsers', 'adminAuditLog'
   ]);
   const pendingReads = new Map(), readQueue = [], activeSessionReads = new Set();
@@ -2661,11 +2662,24 @@ function openOrderWorkspace(entered = true){
       const link=document.createElement('link');link.rel='stylesheet';link.href='./primary-orders.css?v=20261120-orders-1-matrix-1';
       link.onload=resolve;link.onerror=()=>{link.remove();reject(new Error('Order styles could not load.'));};document.head.appendChild(link);
     });
-    primaryOrderAssets=Promise.all([styles,loadScriptOnce('./primary-orders.js?v=20261206-td-cd-eligibility-v8')]).catch(error=>{primaryOrderAssets=null;throw error;});
+    primaryOrderAssets=Promise.all([styles,loadScriptOnce('./primary-orders.js?v=20261222-distributor-requests-1')]).catch(error=>{primaryOrderAssets=null;throw error;});
   }
   primaryOrderAssets.then(()=>{if(document.getElementById('tab-punch-sale-order').classList.contains('active'))window.UMPrimaryOrders.open(entered);}).catch(()=>{
     const root=document.getElementById('soRoot');root.innerHTML='<p class="error-box" role="alert">Primary orders could not load. Check that the new order files were uploaded.</p><button class="refresh-btn" type="button">Retry</button>';root.querySelector('button').onclick=()=>openOrderWorkspace();
   });
+}
+let distributorRequestAssets;
+async function openDistributorRequests(view,onUse){
+  if(view==='admin'?!UMAuth.can('admin'):!(UMAuth.can('orders.create')||UMAuth.can('orders.manage')))return;
+  if(!distributorRequestAssets){
+    const styles=new Promise((resolve,reject)=>{
+      const link=document.createElement('link');link.rel='stylesheet';link.href='./distributor-requests.css?v=20261222-1';
+      link.onload=resolve;link.onerror=()=>{link.remove();reject(new Error('Distributor request styles could not load.'));};document.head.appendChild(link);
+    });
+    distributorRequestAssets=Promise.all([styles,loadScriptOnce('./distributor-requests.js?v=20261222-1')]).catch(e=>{distributorRequestAssets=null;throw e;});
+  }
+  try{await distributorRequestAssets;window.UMDistributorRequests.open(view,onUse);}
+  catch(e){showToast(e.message||'Distributor requests could not load.','error');}
 }
 const LIB_XLSX = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
 const LIB_JSPDF = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
@@ -6305,6 +6319,7 @@ self.addEventListener('fetch', (event) => {
   });
   $('admCancel').addEventListener('click', resetForm);
   $('admRefresh').addEventListener('click', load);
+  $('admDistributorRequests').addEventListener('click',()=>openDistributorRequests('admin'));
   document.querySelector('.nav-item[data-tab="admin"]').addEventListener('click', () => { if(!loaded && !$('admRefresh').disabled) load(); });
 })();
 </script>

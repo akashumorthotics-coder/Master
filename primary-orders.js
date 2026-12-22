@@ -17,7 +17,7 @@
   const spinner = message => `<div class="so-loading" role="status"><span class="spinner" aria-hidden="true"></span>${esc(message)}</div>`;
   const percentOf = (amount,bp) => Math.floor(amount/10000)*bp+Math.floor(((amount%10000)*bp+5000)/10000);
   const currentUser = () => UMAuth.user?.id || '';
-  const state = {uid:'',ready:false,loading:false,view:'new',masters:null,cart:[],form:{customerCode:'',poNumber:'',deliveryDate:'',shippingAddress:'',remarks:''},query:'',addQuantity:1,
+  const state = {uid:'',ready:false,loading:false,distributorRefreshing:null,view:'new',masters:null,cart:[],form:{customerCode:'',poNumber:'',deliveryDate:'',shippingAddress:'',remarks:''},query:'',addQuantity:1,
     catalogue:null,matrixDraft:new Map(),matrixGroups:new Map(),editRevision:0,
     pending:null,reviewing:false,submitting:false,success:null,masterRun:0,detailRun:0,history:{filters:{},page:1,size:25,result:null,run:0,loading:false}};
   const initialForm = () => ({customerCode:'',poNumber:'',deliveryDate:'',shippingAddress:'',remarks:''});
@@ -38,7 +38,7 @@
   const footerOf = el => el.querySelector('[data-so-dialog-footer]');
 
   function header(){
-    return `<div class="so-workspace-head"><div class="so-tabs" role="group" aria-label="Primary order workspace">${button('new-tab','New order',`aria-pressed="${state.view==='new'}"`)}${button('history-tab','Order history',`aria-pressed="${state.view==='history'}"`)}</div><div class="so-actions">${state.view==='new' ? button('refresh-masters','Refresh distributors & products') : button('refresh-history','Refresh orders')+button('export-history','Export Excel')}</div></div>`;
+    return `<div class="so-workspace-head"><div class="so-tabs" role="group" aria-label="Primary order workspace">${button('new-tab','New order',`aria-pressed="${state.view==='new'}"`)}${button('history-tab','Order history',`aria-pressed="${state.view==='history'}"`)}</div><div class="so-actions">${button('new-distributor','+ New distributor','',true)}${button('distributor-requests','My distributor requests')}${state.view==='new' ? button('refresh-masters','Refresh distributors & products') : button('refresh-history','Refresh orders')+button('export-history','Export Excel')}</div></div>`;
   }
   function customerInfo(){
     const c=customer();
@@ -330,7 +330,7 @@
       '</div><div data-so-cart></div></section></div>' +
       '<aside class="so-summary so-panel"><h3>Order summary</h3><div data-so-summary>' + matrixSummaryMarkup(blankMatrixTotals()) +
       '</div><p class="so-error so-matrix-error" data-so-matrix-error role="alert" hidden></p>' +
-      '<p class="so-note">Standard discount, then TD (6.97% for Super Distributors), then complete SKU shipper discount, then CD (2% if eligible), then GST.</p>' +
+      '<p class="so-note">Approved TD on eligible SKUs, then complete SKU shipper discount, then CD (2% if eligible), then GST.</p>' +
       '<button class="so-btn so-primary so-review-btn" type="submit"' + (!m.customers.length || !m.products.length ? ' disabled' : '') +
       '>Review order</button><p class="so-note">Prices and discounts are verified when you review.</p></aside></div><div data-so-form-message></div></form>';
     renderMatrixProducts();
@@ -688,6 +688,44 @@
       if(!state.ready)root.innerHTML=problem(e.message)+button('refresh-masters','Retry');else showToast(e.message,'error');
     }finally{if(run===state.masterRun){state.loading=false;loadingSet(false);root.querySelectorAll('[data-so-action="refresh-masters"]').forEach(b=>b.disabled=false);}}
   }
+  async function refreshDistributors(code=''){
+    if(!state.ready || state.loading || state.reviewing || state.submitting || state.pending?.uncertain) {
+      if(code)throw new Error('Please finish the current order review or refresh, then try again.');
+      return;
+    }
+    const user=currentUser(), run=state.masterRun;
+    let pending=state.distributorRefreshing;
+    if(!pending){
+      pending=api('orderApprovedDistributors',{}, {tries:1});
+      state.distributorRefreshing=pending;
+      pending.finally(()=>{if(state.distributorRefreshing===pending)state.distributorRefreshing=null;}).catch(()=>{});
+    }
+    const result=await pending;
+    if(user!==currentUser()||run!==state.masterRun||state.loading||!state.ready||state.reviewing||state.submitting||state.pending?.uncertain){if(code)throw new Error('Refresh interrupted. Please try again.');return;}
+    const hadCustomers=state.masters.customers.length>0;
+    state.masters.customers=result.customers;
+    state.masters.issues=state.masters.issues.filter(i=>i.sheet!=='Order Distributors').concat(result.issues||[]);
+    if(state.catalogue)state.catalogue.customers=new Map(result.customers.map(c=>[c.code,c]));
+    const selected=code?result.customers.find(c=>c.code===code):customer();
+    if(code&&!selected)throw new Error('This approved distributor is not available within your assigned state. Contact Administration.');
+    if(code){
+      state.form.customerCode=code;state.form.shippingAddress=selected.shippingAddress||selected.billingAddress||'';
+      state.view='new';state.history.run++;state.history.request?.abort();state.history.request=null;state.history.loading=false;
+    } else if(!selected)state.form.customerCode='';
+    state.editRevision++;
+    if(matrixMode())updateAllMatrixGroups();
+    // Avoid re-rendering the draft during a normal refresh. Update the dropdown
+    // and pricing in place; full render only if the user chose a request to punch.
+    if(state.view==='new'&&active()){
+      if(code||hadCustomers!==!!result.customers.length){renderNew();return;}
+      const el=scoped('[name="customerCode"]'), info=scoped('[data-so-customer-info]');
+      if(el){el.innerHTML=optionList(result.customers.map(c=>[c.code,c.code+' · '+c.name+' · '+c.state]),state.form.customerCode,'Select distributor');if(info)info.innerHTML=customerInfo();if(matrixMode()){renderMatrixCart();renderMatrixTotals();}else refreshTotals();
+        // If orderable customer availability changed, refresh the existing empty
+        // state and review button without touching the saved draft.
+        const submit=scoped('#soOrderForm button[type="submit"]');if(submit)submit.disabled=!result.customers.length||!state.masters.products.length;
+      }
+    }
+  }
   const historyMoneyFields = new Set(['standardDiscountAmount','additionalDiscountAmount','tdDiscountAmount','cdDiscountAmount','totalAmount']);
   function historyColumns(items){
     const columns=[['orderNo','Order number'],['orderDate','Order date'],['customerCode','Distributor code'],['customerName','Distributor'],['state','State'],['createdByName','Punched by'],['poNumber','Customer PO'],['lineCount','Lines'],['totalQty','Quantity']];
@@ -817,8 +855,10 @@
   function onAction(event){
     const target=event.target.closest('button[data-so-action]');if(!target || target.disabled)return;const action=target.dataset.soAction;
     switch(action){
-      case 'new-tab':state.view='new';state.history.run++;state.history.request?.abort();state.history.request=null;state.history.loading=false;renderNew();break;
+      case 'new-tab':state.view='new';state.history.run++;state.history.request?.abort();state.history.request=null;state.history.loading=false;renderNew();refreshDistributors().catch(()=>{});break;
       case 'history-tab':if(state.view!=='history'){state.view='history';renderHistoryShell();}break;
+      case 'new-distributor':openDistributorRequests('new',refreshDistributors);break;
+      case 'distributor-requests':openDistributorRequests('my',refreshDistributors);break;
       case 'refresh-masters':refreshMasters();break;
       case 'refresh-history':loadHistory();break;
       case 'add-product':addProduct(target.dataset.sku);break;
@@ -882,7 +922,7 @@
     if(state.uid && state.uid!==currentUser()){state.history.request?.abort();state.ready=false;state.masters=null;state.catalogue=null;clearOrderDraft();state.history={filters:{},page:1,size:25,result:null,run:state.history.run+1,loading:false};state.success=null;}
     state.uid=currentUser();if(!state.ready){await refreshMasters();return;}
     if(!entered)return;
-    if(state.view==='new')renderNew();else renderHistoryShell(true);
+    if(state.view==='new'){renderNew();refreshDistributors().catch(()=>{});}else renderHistoryShell(true);
   }
   window.UMPrimaryOrders={open};
 })();
