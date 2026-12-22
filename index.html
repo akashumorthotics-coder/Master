@@ -1271,42 +1271,6 @@ SOFTWARE.
         <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-chart"></use></svg><span class="nav-label">Performance &amp; Reports</span>
       </button>
     </div>
-    <div class="nav-group" hidden>
-      <p class="nav-caption">Support Management</p>
-      <button type="button" class="nav-item" data-tab="support-overview" aria-label="Support Overview" title="Support Overview" style="display:none">
-        <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-overview"></use></svg><span class="nav-label">Support Overview</span>
-      </button>
-      <button type="button" class="nav-item" data-tab="support-all" aria-label="All Tickets" title="All Tickets" style="display:none">
-        <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-inbox"></use></svg><span class="nav-label">All Tickets</span>
-      </button>
-      <button type="button" class="nav-item" data-tab="support-new" aria-label="New Ticket" title="New Ticket" style="display:none">
-        <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-file"></use></svg><span class="nav-label">New Ticket</span>
-      </button>
-      <button type="button" class="nav-item" data-tab="support-mine" aria-label="My Assigned Tickets" title="My Assigned Tickets" style="display:none">
-        <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-user"></use></svg><span class="nav-label">My Assigned Tickets</span>
-      </button>
-      <button type="button" class="nav-item" data-tab="support-unassigned" aria-label="Unassigned Tickets" title="Unassigned Tickets" style="display:none">
-        <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-users"></use></svg><span class="nav-label">Unassigned Tickets</span>
-      </button>
-      <button type="button" class="nav-item" data-tab="support-pending" aria-label="Pending Tickets" title="Pending Tickets" style="display:none">
-        <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-clock"></use></svg><span class="nav-label">Pending Tickets</span>
-      </button>
-      <button type="button" class="nav-item" data-tab="support-overdue" aria-label="Overdue Tickets" title="Overdue Tickets" style="display:none">
-        <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-warning"></use></svg><span class="nav-label">Overdue Tickets</span>
-      </button>
-      <button type="button" class="nav-item" data-tab="support-escalated" aria-label="Escalated Tickets" title="Escalated Tickets" style="display:none">
-        <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-target"></use></svg><span class="nav-label">Escalated Tickets</span>
-      </button>
-      <button type="button" class="nav-item" data-tab="support-closure" aria-label="Closure Approval" title="Closure Approval" style="display:none">
-        <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-check"></use></svg><span class="nav-label">Closure Approval</span>
-      </button>
-      <button type="button" class="nav-item" data-tab="support-reports" aria-label="Support Reports" title="Support Reports" style="display:none">
-        <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-chart"></use></svg><span class="nav-label">Support Reports</span>
-      </button>
-      <button type="button" class="nav-item" data-tab="support-settings" aria-label="Support Settings" title="Support Settings" style="display:none">
-        <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-admin"></use></svg><span class="nav-label">Support Settings</span>
-      </button>
-    </div>
     <div class="nav-group">
       <p class="nav-caption">Workflows</p>
       <button type="button" class="nav-item" data-tab="training" aria-label="Product Training" title="Product Training">
@@ -1707,150 +1671,6 @@ SOFTWARE.
       </div>
     </div>
     <div id="soRoot" aria-busy="false"><p class="ui-empty" role="status">Preparing primary orders…</p></div>
-  </div>
-
-  <!-- SUPPORT MANAGEMENT -->
-  <div class="tab-content" id="tab-support-overview">
-    <div class="topbar">
-      <div class="page-heading">
-        <span class="page-mark"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-overview"></use></svg></span>
-        <div>
-          <p class="page-context">Support Management</p>
-          <h2 tabindex="-1">Support Overview</h2>
-        </div>
-      </div>
-    </div>
-    <div data-support-slot></div>
-  </div>
-
-  <div class="tab-content" id="tab-support-all">
-    <div class="topbar">
-      <div class="page-heading">
-        <span class="page-mark"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-inbox"></use></svg></span>
-        <div>
-          <p class="page-context">Support Management</p>
-          <h2 tabindex="-1">All Tickets</h2>
-        </div>
-      </div>
-    </div>
-    <div data-support-slot></div>
-  </div>
-
-  <div class="tab-content" id="tab-support-new">
-    <div class="topbar">
-      <div class="page-heading">
-        <span class="page-mark"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-file"></use></svg></span>
-        <div>
-          <p class="page-context">Support Management</p>
-          <h2 tabindex="-1">New Ticket</h2>
-        </div>
-      </div>
-    </div>
-    <div data-support-slot></div>
-  </div>
-
-  <div class="tab-content" id="tab-support-mine">
-    <div class="topbar">
-      <div class="page-heading">
-        <span class="page-mark"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-user"></use></svg></span>
-        <div>
-          <p class="page-context">Support Management</p>
-          <h2 tabindex="-1">My Assigned Tickets</h2>
-        </div>
-      </div>
-    </div>
-    <div data-support-slot></div>
-  </div>
-
-  <div class="tab-content" id="tab-support-unassigned">
-    <div class="topbar">
-      <div class="page-heading">
-        <span class="page-mark"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-users"></use></svg></span>
-        <div>
-          <p class="page-context">Support Management</p>
-          <h2 tabindex="-1">Unassigned Tickets</h2>
-        </div>
-      </div>
-    </div>
-    <div data-support-slot></div>
-  </div>
-
-  <div class="tab-content" id="tab-support-pending">
-    <div class="topbar">
-      <div class="page-heading">
-        <span class="page-mark"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-clock"></use></svg></span>
-        <div>
-          <p class="page-context">Support Management</p>
-          <h2 tabindex="-1">Pending Tickets</h2>
-        </div>
-      </div>
-    </div>
-    <div data-support-slot></div>
-  </div>
-
-  <div class="tab-content" id="tab-support-overdue">
-    <div class="topbar">
-      <div class="page-heading">
-        <span class="page-mark"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-warning"></use></svg></span>
-        <div>
-          <p class="page-context">Support Management</p>
-          <h2 tabindex="-1">Overdue Tickets</h2>
-        </div>
-      </div>
-    </div>
-    <div data-support-slot></div>
-  </div>
-
-  <div class="tab-content" id="tab-support-escalated">
-    <div class="topbar">
-      <div class="page-heading">
-        <span class="page-mark"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-target"></use></svg></span>
-        <div>
-          <p class="page-context">Support Management</p>
-          <h2 tabindex="-1">Escalated Tickets</h2>
-        </div>
-      </div>
-    </div>
-    <div data-support-slot></div>
-  </div>
-
-  <div class="tab-content" id="tab-support-closure">
-    <div class="topbar">
-      <div class="page-heading">
-        <span class="page-mark"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-check"></use></svg></span>
-        <div>
-          <p class="page-context">Support Management</p>
-          <h2 tabindex="-1">Closure Approval</h2>
-        </div>
-      </div>
-    </div>
-    <div data-support-slot></div>
-  </div>
-
-  <div class="tab-content" id="tab-support-reports">
-    <div class="topbar">
-      <div class="page-heading">
-        <span class="page-mark"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-chart"></use></svg></span>
-        <div>
-          <p class="page-context">Support Management</p>
-          <h2 tabindex="-1">Support Reports</h2>
-        </div>
-      </div>
-    </div>
-    <div data-support-slot></div>
-  </div>
-
-  <div class="tab-content" id="tab-support-settings">
-    <div class="topbar">
-      <div class="page-heading">
-        <span class="page-mark"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-admin"></use></svg></span>
-        <div>
-          <p class="page-context">Support Management</p>
-          <h2 tabindex="-1">Support Settings</h2>
-        </div>
-      </div>
-    </div>
-    <div data-support-slot></div>
   </div>
 
   <!-- PRODUCT TRAINING -->
@@ -2481,7 +2301,6 @@ const UMAuth = (function(){
     'tab', 'reportMeta', 'reportPage', 'productMeta', 'productPage',
     'leadList', 'leadQueue', 'leadAnalytics', 'leadGet', 'leadAssignees', 'leadCallReport', 'leadExport', 'leadCallExport',
     'orderBootstrap', 'orderQuote', 'orderList', 'orderGet', 'orderExport',
-    'support.bootstrap', 'support.overview', 'support.list', 'support.get', 'support.download', 'support.settings', 'support.reports',
     'adminListUsers', 'adminAuditLog'
   ]);
   const pendingReads = new Map(), readQueue = [], activeSessionReads = new Set();
@@ -2659,17 +2478,6 @@ const UMAuth = (function(){
 
 const SALES_PERMISSIONS = ['sales.target','sales.party','sales.secondary','sales.report','sales.product'];
 const NAV_PERM = {
-  'support-overview':['support.agent','support.manage','support.reports'],
-  'support-all':['support.manage'],
-  'support-new':['support.agent','support.manage'],
-  'support-mine':['support.agent','support.manage'],
-  'support-unassigned':['support.manage'],
-  'support-pending':['support.agent','support.manage','support.reports'],
-  'support-overdue':['support.agent','support.manage','support.reports'],
-  'support-escalated':['support.agent','support.manage','support.reports'],
-  'support-closure':['support.manage'],
-  'support-reports':['support.manage','support.reports'],
-  'support-settings':['support.admin'],
   exec:['sales.target'], primary:['sales.target','sales.party'], product:['sales.product'], secondary:['sales.secondary'],
   beatwise:['sales.report'], 'kra-kpi':SALES_PERMISSIONS, 'punch-sale-order':['orders.create','orders.manage'],
   'lead-dashboard':['lead.own','lead.manage'], 'lead-list':['lead.own','lead.manage'],
@@ -2857,32 +2665,6 @@ function openOrderWorkspace(entered = true){
   }
   primaryOrderAssets.then(()=>{if(document.getElementById('tab-punch-sale-order').classList.contains('active'))window.UMPrimaryOrders.open(entered);}).catch(()=>{
     const root=document.getElementById('soRoot');root.innerHTML='<p class="error-box" role="alert">Primary orders could not load. Check that the new order files were uploaded.</p><button class="refresh-btn" type="button">Retry</button>';root.querySelector('button').onclick=()=>openOrderWorkspace();
-  });
-}
-let supportAssets;
-function openSupportWorkspace(page, entered = true){
-  if(!(NAV_PERM[page] || []).some(permission => UMAuth.can(permission))) return;
-  const panel = document.getElementById('tab-' + page);
-  const slot = panel.querySelector('[data-support-slot]');
-  if(!supportAssets){
-    const styles = new Promise((resolve, reject) => {
-      const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.href = './support-management.css?v=1';
-      link.onload = resolve;
-      link.onerror = () => { link.remove(); reject(new Error('Support Management styles could not load.')); };
-      document.head.appendChild(link);
-    });
-    supportAssets = Promise.all([styles, loadScriptOnce('./support-management.js?v=20261126-perf-1')])
-      .catch(error => { supportAssets = null; throw error; });
-  }
-  if(!slot.firstChild) slot.innerHTML = '<p class="ui-empty" role="status">Loading support workspace…</p>';
-  supportAssets.then(() => {
-    if(panel.classList.contains('active')) window.UMSupportWorkspace.open(page, slot, entered);
-  }).catch(() => {
-    if(!panel.classList.contains('active')) return;
-    slot.innerHTML = '<p class="error-box" role="alert">Support Management could not load.</p><button class="refresh-btn" type="button">Retry</button>';
-    slot.querySelector('button').onclick = () => openSupportWorkspace(page);
   });
 }
 const LIB_XLSX = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
@@ -3210,7 +2992,6 @@ document.querySelectorAll('.nav-item').forEach(item => {
       if(drawerOpen) setDrawerOpen(false);
       return;
     }
-    if(item.dataset.tab.startsWith('support-') && !NAV_PERM[item.dataset.tab].some(p => UMAuth.can(p))) return;
     const content = document.getElementById('tab-' + item.dataset.tab);
     const entered = !item.classList.contains('active');
     if(entered){
@@ -3227,7 +3008,6 @@ document.querySelectorAll('.nav-item').forEach(item => {
     if(drawerOpen) setDrawerOpen(false, content.querySelector('h2'));
     if(item.dataset.tab.startsWith('lead-')) openLeadWorkspace(item.dataset.tab, entered);
     if(item.dataset.tab==='punch-sale-order') openOrderWorkspace(entered);
-    if(item.dataset.tab.startsWith('support-')) openSupportWorkspace(item.dataset.tab, entered);
     if(item.dataset.tab==='training' && !trainingLoaded) loadTrainingData();
   });
 });
@@ -6407,7 +6187,7 @@ self.addEventListener('fetch', (event) => {
   'use strict';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const PERMS = [['sales.target','Targets / Executive'],['sales.party','Party-wise'],['sales.secondary','Secondary'],['sales.report','Beat-wise report'],['sales.product','Product-wise'],['content.training','Training videos'],['dc','Distributor Connect'],['tm','Training Mgmt'],['lead.own','Own Leads'],['lead.manage','Manage Leads'],['orders.create','Punch primary orders'],['orders.manage','Manage primary orders'],['support.agent','Work on support tickets'],['support.manage','Manage support tickets'],['support.admin','Configure support'],['support.reports','View support reports']];
+  const PERMS = [['sales.target','Targets / Executive'],['sales.party','Party-wise'],['sales.secondary','Secondary'],['sales.report','Beat-wise report'],['sales.product','Product-wise'],['content.training','Training videos'],['dc','Distributor Connect'],['tm','Training Mgmt'],['lead.own','Own Leads'],['lead.manage','Manage Leads'],['orders.create','Punch primary orders'],['orders.manage','Manage primary orders']];
   let users = [], editing = null, loaded = false, pendingLoads = 0;
   $('admPerms').innerHTML = '<span class="adm-lbl">Explicit access (required for Read-Only, optional extras for others):</span> ' +
     PERMS.map(p => '<label class="adm-chk"><input type="checkbox" class="admPerm" value="' + p[0] + '"> ' + esc(p[1]) + '</label>').join('');
@@ -6564,17 +6344,6 @@ const tabs = {
   'lead-schedule':['Follow-up Schedule','Choose Today, Upcoming, Overdue, or Completed. Open a task to reschedule it or mark it complete.'],
   'lead-calls':["Today's Calls",'Choose Log call on a due task to record the outcome and schedule the next contact.'],
   'lead-reports':['Performance & Reports','Filter by date and salesperson to review activity, workload, and conversions.'],
-  'support-overview':['Support Overview','Review your support queue and service levels.'],
-  'support-all':['All Tickets','Search and filter the support queue. Open a ticket to review its activity.'],
-  'support-new':['New Ticket','Record a support request received outside email.'],
-  'support-mine':['My Assigned Tickets','Review and work on the tickets assigned to you.'],
-  'support-unassigned':['Unassigned Tickets','Open a ticket to assign it to a support employee.'],
-  'support-pending':['Pending Tickets','Review tickets that still need action.'],
-  'support-overdue':['Overdue Tickets','Review tickets with a breached response or resolution target.'],
-  'support-escalated':['Escalated Tickets','Review escalation activity and record follow-up actions.'],
-  'support-closure':['Closure Approval','Review submitted resolutions and decide whether to close or return each ticket.'],
-  'support-reports':['Support Reports','Filter ticket activity and export authorized support records.'],
-  'support-settings':['Support Settings','Maintain categories, employees, working hours, SLA targets and notifications.'],
   training:['Product Training','Search for a topic or product and select Watch Video on a training card.'],
   trainingmodule:['Training Management','Use Schedule Training to plan a session. In Training Attendance, select the date and session, mark each employee, and submit attendance.'],
   distconnect:['Distributor Connect','Select a distributor to view its call history. Use Follow-Up Tracker to find due calls and open the previous call remarks.'],
