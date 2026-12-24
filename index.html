@@ -2695,7 +2695,7 @@ async function openDistributorRequests(view,onUse){
       const link=document.createElement('link');link.rel='stylesheet';link.href='./distributor-requests.css?v=20261222-1';
       link.onload=resolve;link.onerror=()=>{link.remove();reject(new Error('Distributor request styles could not load.'));};document.head.appendChild(link);
     });
-    distributorRequestAssets=Promise.all([styles,loadScriptOnce('./distributor-requests.js?v=20261222-1')]).catch(e=>{distributorRequestAssets=null;throw e;});
+    distributorRequestAssets=Promise.all([styles,loadScriptOnce('./distributor-requests.js?v=20261224-drive1')]).catch(e=>{distributorRequestAssets=null;throw e;});
   }
   try{await distributorRequestAssets;window.UMDistributorRequests.open(view,onUse);}
   catch(e){showToast(e.message||'Distributor requests could not load.','error');}
