@@ -1565,6 +1565,7 @@ SOFTWARE.
     <div id="secondary-error" role="status"></div>
     <div id="secondary-content" class="content-reveal" style="display:none;">
       <div class="section-label"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-secondary"></use></svg>Outlet Coverage Summary (by Shop Type)</div>
+      <div id="secondary-report-status" class="so-note" role="status"></div>
       <div class="shoptype-summary-grid" id="secondary-shoptype-summary"></div>
 
       <label class="search-field"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-search"></use></svg><input type="search" class="search-box" id="secondarySearch" aria-label="Search user name" placeholder="Search user name…"></label>
@@ -1624,6 +1625,7 @@ SOFTWARE.
       </div>
     </div>
     <div id="beatwise-error" role="status"></div>
+    <div id="beatwise-report-status" role="status" class="so-note"></div>
     <div id="beatwise-content" class="content-reveal" style="display:none;">
       <label class="search-field"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-search"></use></svg><input type="search" class="search-box" id="beatSearch" aria-label="Search beat name" placeholder="Search beat name…"></label>
       <div class="subtotal-bar" id="beatwise-subtotal-bar">
@@ -2298,7 +2300,7 @@ const UMAuth = (function(){
   const wait = ms => new Promise(r => setTimeout(r, ms));
   // Share only in-flight reads for the current session. Authentication and writes retain their own execution paths.
   const readActions = new Set([
-    'tab', 'reportMeta', 'reportPage', 'productMeta', 'productPage',
+    'tab', 'salesSummary', 'reportMeta', 'reportPage', 'productMeta', 'productPage',
     'leadList', 'leadQueue', 'leadAnalytics', 'leadGet', 'leadAssignees', 'leadCallReport', 'leadExport', 'leadCallExport',
     'orderBootstrap', 'orderQuote', 'orderList', 'orderGet', 'orderExport',
     'orderApprovedDistributors', 'distributorRequestList', 'distributorRequestStates',
@@ -2537,6 +2539,8 @@ function unlockDashboard(){
     if(state === 'fresh') return; // data is only minutes old - no need to hit the server again
     loadAllData(!!state); // silent when cached data is already on screen
   });
+  // Heavy detail is loaded only when a user opens a report that needs it.
+  if(['secondary','beatwise'].includes(document.querySelector('.nav-item[data-tab].active')?.dataset.tab)) loadDetailedReport();
   // No timed auto-refresh: data reloads only when the page opens or when Refresh Data is tapped.
 }
 
@@ -2569,8 +2573,23 @@ async function fetchWithRetry(tab, query, timeoutMs, tries){
   throw lastErr;
 }
 
+// One round trip on the new backend. Keep the original per-tab fallback
+// for rollout compatibility and independently recover a failed tab.
+async function fetchSalesSummaryJobs(){
+  const specs=[['target','sales.target',TAB_TARGET_VS_ACH],['party','sales.party',TAB_PARTY_WISE],['secondary','sales.secondary',TAB_SECONDARY]];
+  if(!specs.some(([,perm])=>UMAuth.can(perm)))return specs.map(()=>({status:'fulfilled',value:null}));
+  let response;
+  try{response=await UMAuth.api('salesSummary',{}, {tries:1,timeout:60000});}
+  catch(e){if(e.code==='AUTH'||e.code==='REQUEST_CANCELLED')throw e;}
+  return Promise.allSettled(specs.map(([key,perm,tab])=>{
+    if(!UMAuth.can(perm))return Promise.resolve(null);
+    const result=response?.tabs?.[key];
+    return result?.ok && Array.isArray(result.rows) ? Promise.resolve({cols:[],rows:result.rows}) : fetchWithRetry(tab);
+  }));
+}
+
 /* ---- Report / Product tabs: server-side versioned snapshot, downloaded in pages, already filtered to the user's state ---- */
-const REPORT_PARALLEL = 3;
+const REPORT_PARALLEL = 2; // leave capacity for interactive module reads
 function decodeReport(c, dict){
   const n = c.sale.length, out = new Array(n);
   for(let i = 0; i < n; i++){
@@ -3023,6 +3042,7 @@ document.querySelectorAll('.nav-item').forEach(item => {
     if(item.dataset.tab.startsWith('lead-')) openLeadWorkspace(item.dataset.tab, entered);
     if(item.dataset.tab==='punch-sale-order') openOrderWorkspace(entered);
     if(item.dataset.tab==='training' && !trainingLoaded) loadTrainingData();
+    if(dashboardUnlocked && ['secondary','beatwise'].includes(item.dataset.tab)) loadDetailedReport();
   });
 });
 
@@ -3043,7 +3063,8 @@ document.addEventListener('keydown', event => {
 /* ============ LOCAL CACHE (instant load on open, refreshed silently from Sheets) ============ */
 const genieSalesLoadedAt = { primary:0, secondary:0 };
 let genieSalesLoading = true;
-const DASHBOARD_CACHE_KEY = 'salesMisDashboardCache_states_v3';
+const DASHBOARD_CACHE_KEY = 'salesMisDashboardCache_states_v4';
+const REPORT_CACHE_KEY = 'salesMisReportCache_states_v1';
 const CACHE_FRESH_MS = 10 * 60 * 1000; // if cache is younger than this, skip the network on open
 try{ localStorage.removeItem('salesMisDashboardCache_v1'); }catch(e){} // free the old (size-limited) cache
 
@@ -3076,7 +3097,7 @@ async function idbGet(key){
 async function saveDashboardCache(){
   try{
     if(!UMAuth.remember || !UMAuth.user) return;   // never persist business data on a shared/temporary session
-    await idbSet(DASHBOARD_CACHE_KEY, { ts: Date.now(), uid: UMAuth.user.id, scope:UMStateAccess.fingerprint(UMAuth.user), targetVsAchData, partyWiseData, secondaryData, beatWiseData });
+    await idbSet(DASHBOARD_CACHE_KEY, { ts: Date.now(), uid: UMAuth.user.id, scope:UMStateAccess.fingerprint(UMAuth.user), targetVsAchData, partyWiseData, secondaryData });
   }catch(e){
     console.warn('Could not save dashboard cache:', e); // caching is a nice-to-have, never block on it
   }
@@ -3091,13 +3112,12 @@ async function loadCacheAndRender(){
   }catch(e){
     return false;
   }
-  if(!cached || cached.uid !== UMAuth.user?.id || cached.scope!==UMStateAccess.fingerprint(UMAuth.user) || !Array.isArray(cached.beatWiseData)) return false;
+  if(!cached || cached.uid !== UMAuth.user?.id || cached.scope!==UMStateAccess.fingerprint(UMAuth.user) || !Array.isArray(cached.targetVsAchData) || !Array.isArray(cached.secondaryData) || !Array.isArray(cached.partyWiseData)) return false;
   if(typeof salesSync !== 'undefined' && salesSync) return false;
 
   targetVsAchData = cached.targetVsAchData || [];
   partyWiseData = cached.partyWiseData || [];
   secondaryData = cached.secondaryData || [];
-  beatWiseData = cached.beatWiseData || [];
   genieSalesLoadedAt.primary = Array.isArray(cached.targetVsAchData) ? cached.ts : 0;
   genieSalesLoadedAt.secondary = Array.isArray(cached.secondaryData) ? cached.ts : 0;
   genieSalesLoading = false;
@@ -3110,11 +3130,10 @@ async function loadCacheAndRender(){
     stateFilters.beatwiseState = ds.slice();
     dashboardDefaultStateApplied = true;
   }
-  populateStateFilters();
+  populateStateFilters('sales');
   renderExecutive(stateFilters.exec || []);
   renderPrimaryTable(stateFilters.primary || []);
   renderSecondaryTable(stateFilters.secondary || []);
-  renderBeatWise();
 
   document.getElementById('exec-status').style.display = 'none';
   document.getElementById('exec-content').style.display = 'block';
@@ -3122,8 +3141,6 @@ async function loadCacheAndRender(){
   document.getElementById('primary-content').style.display = 'block';
   document.getElementById('secondary-status').style.display = 'none';
   document.getElementById('secondary-content').style.display = 'block';
-  document.getElementById('beatwise-status').style.display = 'none';
-  document.getElementById('beatwise-content').style.display = 'block';
 
   const cachedDate = new Date(cached.ts);
   const fresh = Date.now() - cached.ts < CACHE_FRESH_MS;
@@ -3131,6 +3148,66 @@ async function loadCacheAndRender(){
     'Last synced ' + cachedDate.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'}) +
     (fresh ? '' : ' · Refreshing…');
   return fresh ? 'fresh' : 'stale';
+}
+
+// The large Report is independent of the small dashboard tabs. Cache only
+// complete report downloads on remembered devices, scoped to the signed-in user.
+let reportLoadedAt=0, reportRequest=null, reportCacheChecked=false, reportError='';
+function showDetailedReport(){
+  if(!reportLoadedAt)return;
+  const label='Detailed report synced '+new Date(reportLoadedAt).toLocaleString('en-IN');
+  document.getElementById('beatwise-report-status').textContent=label;
+  document.getElementById('secondary-report-status').textContent=label;
+  if(loggedInUser && !(stateFilters.beatwiseState || []).length)stateFilters.beatwiseState=UMStateAccess.forUser(UMAuth.user).states.slice();
+  populateStateFilters('report');
+  renderBeatWise();
+  renderSecondaryShopTypeSummary(stateFilters.secondary || [],stateFilters.secondaryMonth || [],stateFilters.secondaryUser || []);
+  document.getElementById('beatwise-status').style.display='none';
+  document.getElementById('beatwise-content').style.display='block';
+}
+function loadDetailedReport(forceFresh=false){
+  if(!UMAuth.can('sales.report'))return Promise.resolve(true);
+  if(reportRequest){
+    if(!forceFresh||reportRequest.forceFresh)return reportRequest.promise;
+    return reportRequest.promise.then(()=>loadDetailedReport(true));
+  }
+  if(!forceFresh && reportLoadedAt && Date.now()-reportLoadedAt<CACHE_FRESH_MS)return Promise.resolve(true);
+  const user=UMAuth.user, token=UMAuth.token(), scope=UMStateAccess.fingerprint(user);
+  const current=()=>UMAuth.token()===token&&UMAuth.can('sales.report')&&UMStateAccess.fingerprint(UMAuth.user)===scope;
+  const status=document.getElementById('beatwise-status'),error=document.getElementById('beatwise-error'),progress=document.getElementById('beatwiseProgress');
+  const promise=(async()=>{
+    reportError='';error.replaceChildren();
+    if(!reportLoadedAt){status.style.display='block';progress.textContent='Loading detailed sales report…';}
+    renderSecondaryShopTypeSummary(stateFilters.secondary || [],stateFilters.secondaryMonth || [],stateFilters.secondaryUser || []);
+    try{
+      if(!reportCacheChecked){
+        reportCacheChecked=true;
+        if(UMAuth.remember){
+          let cached;try{cached=await idbGet(REPORT_CACHE_KEY);}catch(e){}
+          if(!current())return false;
+          if(cached&&cached.uid===user.id&&cached.scope===scope&&Array.isArray(cached.rows)&&Number.isFinite(cached.ts)){
+            beatWiseData=cached.rows;reportLoadedAt=cached.ts;showDetailedReport();
+            if(!forceFresh&&Date.now()-reportLoadedAt<CACHE_FRESH_MS)return true;
+          }
+        }
+      }
+      const data=await fetchReportData((d,n)=>{progress.textContent='Syncing report · '+d+' of '+n+'…';},forceFresh);
+      if(!current())return false;
+      beatWiseData=data;reportLoadedAt=Date.now();showDetailedReport();
+      if(UMAuth.remember)idbSet(REPORT_CACHE_KEY,{ts:reportLoadedAt,uid:user.id,scope,rows:data}).catch(()=>{});
+      return true;
+    }catch(e){
+      if(!current())return false;
+      console.error(e);reportError='Could not refresh detailed sales report.';
+      status.style.display='none';
+      if(reportLoadedAt)document.getElementById('secondary-report-status').textContent=reportError+' Showing data synced '+new Date(reportLoadedAt).toLocaleString('en-IN')+'.';
+      error.innerHTML='<div class="error-box">'+reportError+(reportLoadedAt?' Showing previous data.':'')+' <button type="button" class="refresh-btn">Retry</button></div>';
+      error.querySelector('button').onclick=()=>loadDetailedReport(true);
+      renderSecondaryShopTypeSummary(stateFilters.secondary || [],stateFilters.secondaryMonth || [],stateFilters.secondaryUser || []);
+      return false;
+    }
+  })().finally(()=>{reportRequest=null;});
+  reportRequest={forceFresh,promise};return promise;
 }
 
 let salesSync = null, pendingManualSync = null;
@@ -3155,54 +3232,34 @@ async function syncSalesData(silent, forceFresh){
   genieSalesLoading = true;
   const btn = document.getElementById('refreshBtn');
   const label = btn.querySelector('.button-label');
-  const reportProgress = document.getElementById('beatwiseProgress');
   // In silent mode (background refresh behind already-visible cached or live data), don't touch
   // the loading spinners / hide the content — the user shouldn't see anything flicker.
   const hasVisibleData = document.getElementById('exec-content').style.display === 'block' ||
     document.getElementById('primary-content').style.display === 'block' ||
-    document.getElementById('secondary-content').style.display === 'block' ||
-    document.getElementById('beatwise-content').style.display === 'block';
+    document.getElementById('secondary-content').style.display === 'block';
   const showLoading = !silent && !hasVisibleData;
   if(!silent){
     setButtonBusy(btn, true);
     label.textContent = 'Refreshing your data…';
-    for(const page of ['exec', 'primary', 'secondary', 'beatwise']){
+    for(const page of ['exec', 'primary', 'secondary']){
       document.getElementById(page + '-error').replaceChildren();
     }
   }
   if(showLoading){
-    reportProgress.textContent = 'Syncing your data…';
     document.getElementById('exec-status').style.display = 'block';
     document.getElementById('exec-content').style.display = 'none';
     document.getElementById('primary-status').style.display = 'block';
     document.getElementById('primary-content').style.display = 'none';
     document.getElementById('secondary-status').style.display = 'block';
     document.getElementById('secondary-content').style.display = 'none';
-    document.getElementById('beatwise-status').style.display = 'block';
-    document.getElementById('beatwise-content').style.display = 'none';
   }
 
   try{
-    const onProg = (d, n) => {
-      const t = n ? `Syncing report · ${d} of ${n}…` : `Syncing report · ${d} rows…`;
-      document.getElementById('last-updated').textContent = t;
-      if(!silent) reportProgress.textContent = t;
-    };
-    // PERF: the 150k-row Report download starts immediately but no longer blocks the three small tabs.
-    const reportPromise = fetchReportData(onProg, forceFresh).then(v => ({status:'fulfilled', value:v}), e => ({status:'rejected', reason:e}));
-    const smallJobs = await Promise.allSettled([
-      UMAuth.can('sales.target') ? fetchWithRetry(TAB_TARGET_VS_ACH) : Promise.resolve(null),
-      UMAuth.can('sales.party') ? fetchWithRetry(TAB_PARTY_WISE) : Promise.resolve(null),
-      UMAuth.can('sales.secondary') ? fetchWithRetry(TAB_SECONDARY) : Promise.resolve(null)
-    ]);
-    const jobs = smallJobs.concat([{status:'pending'}]);
-    if(smallJobs.every(j => j.status === 'rejected')){ // nothing to show early: behave exactly as before
-      jobs[3] = await reportPromise;
-      if(jobs.every(j => j.status === 'rejected')) throw jobs[0].reason;
-    }
+    const jobs = await fetchSalesSummaryJobs();
+    if(jobs.every(j => j.status === 'rejected')){if(forceFresh && UMAuth.can('sales.report'))await loadDetailedReport(true);throw jobs[0].reason;}
     const val = i => jobs[i].status === 'fulfilled' ? jobs[i].value : null;
-    const tva = val(0), pw = val(1), sec = val(2), repRows = val(3);
-    const failedNames = ['Target vs Ach', 'Party-wise', 'Secondary', 'Report'].filter((n, i) => jobs[i].status === 'rejected');
+    const tva = val(0), pw = val(1), sec = val(2);
+    const failedNames = ['Target vs Ach', 'Party-wise', 'Secondary'].filter((n, i) => jobs[i].status === 'rejected');
 
     const aIdx0 = colLetterToIndex('A'), bIdx = colLetterToIndex('B'), dIdx = colLetterToIndex('D'), eIdx = colLetterToIndex('E'), tvaFIdx = colLetterToIndex('F');
     if(tva) targetVsAchData = tva.rows
@@ -3245,7 +3302,6 @@ async function syncSalesData(silent, forceFresh){
         return true;
       });
 
-    if(repRows) beatWiseData = repRows;
     if(tva) genieSalesLoadedAt.primary = Date.now();
     if(sec) genieSalesLoadedAt.secondary = Date.now();
     genieSalesLoading = false;
@@ -3258,7 +3314,7 @@ async function syncSalesData(silent, forceFresh){
       stateFilters.beatwiseState = ds.slice();
       dashboardDefaultStateApplied = true;
     }
-    populateStateFilters(jobs[3].status === 'pending' ? 'sales' : undefined);
+    populateStateFilters('sales');
     renderExecutive(stateFilters.exec || []);
     document.getElementById('exec-status').style.display = 'none';
     document.getElementById('exec-content').style.display = 'block';
@@ -3271,31 +3327,10 @@ async function syncSalesData(silent, forceFresh){
     document.getElementById('secondary-status').style.display = 'none';
     document.getElementById('secondary-content').style.display = 'block';
     await nextFrame();
-    if(jobs[3].status !== 'pending') renderBeatWise();
     if(forceFresh && trainingLoaded) loadTrainingData();
-    const showBeat = () => { document.getElementById('beatwise-status').style.display = 'none'; document.getElementById('beatwise-content').style.display = 'block'; };
-    if(jobs[3].status !== 'pending' || beatWiseData.length) showBeat(); // otherwise Beat Wise keeps its loading spinner
-
-    // PERF phase 2: Report rows arrive -> fill Beat Wise (selections are kept by buildMultiSelect)
-    if(jobs[3].status === 'pending'){
-      jobs[3] = await reportPromise;
-      if(jobs[3].status === 'fulfilled'){
-        beatWiseData = jobs[3].value;
-        if(loggedInUser && !(stateFilters.beatwiseState || []).length) stateFilters.beatwiseState = UMStateAccess.forUser(UMAuth.user).states.slice();
-        populateStateFilters('report');
-        renderBeatWise();
-        renderSecondaryShopTypeSummary(stateFilters.secondary || [], stateFilters.secondaryMonth || [], stateFilters.secondaryUser || []);
-      }else{
-        failedNames.push('Report');
-        if(!beatWiseData.length){
-          populateStateFilters('report');
-          renderBeatWise();
-        }
-      }
-      showBeat();
-    }
-
     if(!failedNames.length) saveDashboardCache();
+    // Explicit Refresh Data retains the original full-refresh behaviour.
+    if(forceFresh && UMAuth.can('sales.report') && !(await loadDetailedReport(true)))failedNames.push('Report');
     if(productLoaded) loadProductData(forceFresh); // background refresh of Product Wise Sale (only if already opened)
 
     const now = new Date();
@@ -3306,7 +3341,6 @@ async function syncSalesData(silent, forceFresh){
       if(jobs[0].status === 'rejected' || jobs[1].status === 'rejected'){ document.getElementById('primary-error').innerHTML = m; }
       if(jobs[0].status === 'rejected'){ document.getElementById('exec-error').innerHTML = m; }
       if(jobs[2].status === 'rejected'){ document.getElementById('secondary-error').innerHTML = m; }
-      if(jobs[3].status === 'rejected'){ document.getElementById('beatwise-error').innerHTML = m; }
     }
     if(forceFresh && !silent){
       showToast(failedNames.length ? 'Some reports could not refresh. Previous data is still available.' : 'Dashboard data is up to date.',
@@ -3323,11 +3357,9 @@ async function syncSalesData(silent, forceFresh){
       document.getElementById('exec-status').style.display = 'none';
       document.getElementById('primary-status').style.display = 'none';
       document.getElementById('secondary-status').style.display = 'none';
-      document.getElementById('beatwise-status').style.display = 'none';
       document.getElementById('exec-error').innerHTML = msg;
       document.getElementById('primary-error').innerHTML = msg;
       document.getElementById('secondary-error').innerHTML = msg;
-      document.getElementById('beatwise-error').innerHTML = msg;
     }
     if(forceFresh && !silent) showToast('Could not refresh the dashboard. Please try again.', 'error');
   }finally{
@@ -4112,6 +4144,11 @@ function summarizeShopCoverage(rows, selectedStates, selMonths, selUsers){
 function renderSecondaryShopTypeSummary(selectedStates, selMonths, selUsers){
   const wrap = document.getElementById('secondary-shoptype-summary');
   if(!wrap) return;
+  if(!reportLoadedAt){
+    wrap.innerHTML='<p class="ui-empty" role="status">'+(!UMAuth.can('sales.report')?'Detailed shop coverage is outside your current access.':reportError?reportError+' <button type="button" class="refresh-btn">Retry</button>':'Loading detailed shop coverage when this report is opened…')+'</p>';
+    const retry=wrap.querySelector('button');if(retry)retry.onclick=()=>loadDetailedReport(true);
+    return;
+  }
   selUsers = selUsers || [];
   const summary = summarizeShopCoverage(beatWiseData, selectedStates, selMonths, selUsers);
 
